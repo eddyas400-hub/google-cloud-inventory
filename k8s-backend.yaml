@@ -1,0 +1,52 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: stock-backend
+  labels:
+    app: stock-backend
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: stock-backend
+  template:
+    metadata:
+      labels:
+        app: stock-backend
+    spec:
+      containers:
+      - name: backend
+        image: gcr.io/heroic-alpha-479508-t2/stock-backend:latest
+        ports:
+        - containerPort: 3031
+        env:
+        - name: PORT
+          value: "3031"
+        - name: DATABASE_URL
+          valueFrom:
+            secretKeyRef:
+              name: stock-secrets
+              key: database-url
+        - name: JWT_SECRET
+          valueFrom:
+            secretKeyRef:
+              name: stock-secrets
+              key: jwt-secret
+        - name: GEMINI_API_KEY
+          valueFrom:
+            secretKeyRef:
+              name: stock-secrets
+              key: gemini-api-key
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: stock-backend-service
+spec:
+  selector:
+    app: stock-backend
+  ports:
+    - protocol: TCP
+      port: 3031
+      targetPort: 3031
+  type: ClusterIP

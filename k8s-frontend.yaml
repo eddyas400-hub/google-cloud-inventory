@@ -1,0 +1,37 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: stock-frontend
+  labels:
+    app: stock-frontend
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: stock-frontend
+  template:
+    metadata:
+      labels:
+        app: stock-frontend
+    spec:
+      containers:
+      - name: frontend
+        image: gcr.io/heroic-alpha-479508-t2/stock-frontend:latest
+        ports:
+        - containerPort: 80
+        env:
+        - name: VITE_API_URL
+          value: "http://stock-backend-service:3031"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: stock-frontend-service
+spec:
+  selector:
+    app: stock-frontend
+  ports:
+    - protocol: TCP
+      port: 80
+      targetPort: 80
+  type: LoadBalancer

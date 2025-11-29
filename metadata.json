@@ -1,0 +1,7 @@
+{
+  "name": "Stock Villa Intragama",
+  "description": "A comprehensive stock management system featuring product tracking, stock in/out operations, transaction history, and analytical dashboards.",
+  "requestFramePermissions": [
+    "camera"
+  ]
+}

@@ -1,0 +1,41 @@
+services:
+  frontend:
+    build: .
+    ports:
+      - "3000:80"
+    depends_on:
+      - backend
+    environment:
+      - NODE_ENV=production
+
+  backend:
+    build: ./server-backend
+    ports:
+      - "3001:3031"
+    environment:
+      - DB_HOST=db
+      - DB_PORT=5432
+      - DB_NAME=stock_inventory
+      - DB_USER=postgres
+      - DB_PASSWORD=postgres
+      - JWT_SECRET=your_jwt_secret_here
+      - GEMINI_API_KEY=your_gemini_api_key_here
+    volumes:
+      - backend_logs:/app/logs
+    depends_on:
+      - db
+
+  db:
+    image: postgres:15-alpine
+    environment:
+      POSTGRES_DB: stock_inventory
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5434:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+volumes:
+  postgres_data:
+  backend_logs:
